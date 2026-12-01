@@ -31,11 +31,11 @@ preassembled_modules ={
 preassembled_modules ={
 'zerophone_og':{'apt-get':['python3-smbus', 'i2c-tools']},
 'adafruit_plate':{'apt-get':['python3-smbus', 'i2c-tools']},
-'zpui_bc_v1':{'apt-get':['python3-smbus', 'i2c-tools', 'python-rpi.gpio']},
+'zpui_bc_v1':{'apt-get':['python3-smbus', 'i2c-tools']},
 'zpui_bc_v1_qwiic':{'apt-get':['python3-smbus', 'i2c-tools']},
 'emulator':{'apt-get':["python-pip", "python-dev", "build-essential", "python-pygame"], 'pip':["luma.emulator"]},
-'waveshare_oled_hat':{'apt-get':['python3-smbus', 'i2c-tools', 'python-rpi.gpio']},
-'waveshare_lcd_13_hat':{},
+'waveshare_oled_hat':{'apt-get':['python3-smbus', 'i2c-tools']},
+'waveshare_lcd_13_hat':{}, # SPI device, covered fully by luma.lcd's dependencies
 'beepy':{'apt-get':['python3-smbus', 'i2c-tools', 'python3-evdev']},
 'blepis':{'apt-get':['python3-smbus', 'i2c-tools', 'python3-evdev']},
 'colorberry':{'apt-get':['python3-smbus', 'i2c-tools', 'python3-evdev']},
