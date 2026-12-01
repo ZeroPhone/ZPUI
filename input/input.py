@@ -12,7 +12,7 @@ except ModuleNotFoundError:
     Empty = Queue.Empty
 
 from zpui_lib.actions import Action
-from zpui_lib.helpers import setup_logger, KEY_RELEASED, KEY_HELD, KEY_PRESSED
+from zpui_lib.helpers import setup_logger, KEY_RELEASED, KEY_HELD, KEY_PRESSED, PowersaveTimer
 
 try:
     from input.hotplug import DeviceManager
@@ -39,10 +39,15 @@ class InputProcessor(object):
     proxy_attrs = ["available_keys"]
     proxies = []
 
-    def __init__(self, init_drivers, context_manager, on_press=True):
+    def __init__(self, init_drivers, context_manager, on_press=True, powersave=False):
         self.global_keymap = {}
         self.cm = context_manager
         self.on_press = on_press
+        self.powersave = powersave
+        powersave_max = self.powersave if isinstance(self.powersave, int) else 2
+        self.powersave_timer = PowersaveTimer(0.1, powersave_max, counts=50)
+        if not self.powersave:
+            self.powersave_timer.inhibit()
         self.queue = Queue()
         self.available_keys = {}
         self.drivers = {}
@@ -207,13 +212,14 @@ class InputProcessor(object):
                     data = self.queue.get(False, 0.1)
                 except Empty:
                     # here an active event_loop spends most of the time
-                    sleep(0.1)
+                    sleep(self.powersave_timer.get_sleep_amount())
                 except AttributeError:
                     # typically happens upon program termination
                     pass
                 else:
                     # here event_loop is usually busy
                     self.process_key(data)
+                    self.powersave_timer.activity()
             else:
                 # No current proxy set yet, not processing anything
                 sleep(0.1)

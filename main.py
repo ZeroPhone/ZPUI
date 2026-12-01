@@ -17,6 +17,7 @@ from zpui_lib.helpers.env import add_platform_device
 from zpui_lib.helpers.logger import LoggingConfig
 if __name__ == "__main__": LoggingConfig().autosave = True # "no log_conf.ini clutter by default" mechanism
 from zpui_lib import hacks
+import zpui_lib.ui.base_ui as base_ui
 from zpui_lib.ui import Printer, canvas
 from zpui_lib.actions import ContextSwitchAction
 
@@ -131,13 +132,15 @@ def init():
     if zpui.config is None:
         sys.exit('Failed to load any config files!')
 
-    # input subsystem can receive kwargs just like the app manager. their names are hardcoded ofc
-    # for now it's just one, but now it's easy to add more :3
+    # input and other subsystems can receive kwargs just like the app manager. their names are hardcoded ofc
+    # for now it's just a few specific ones, but now it's very easy to add more :3
     input_kwargs = {}
-    for name in ["on_press"]:
+    for name in ["on_press", "powersave"]:
         if name in zpui.config.get("input", {}):
             input_kwargs[name] = zpui.config["input"][name]
             zpui.config["input"].pop(name)
+    if "ui" in zpui.config: # just override anything that the long outdated UIConfigManager might've had loaded
+        base_ui.global_config = zpui.config["ui"]
     # Get hardware manager
     zpui.input_config, zpui.output_config, zpui.device = hw_combos.get_io_configs(zpui.config)
     if zpui.device != None:
