@@ -124,9 +124,9 @@ class App(ZeroApp):
             lines.append("Plug something in!")
             lines.append("")
             lines.append("Device not detected:")
-            lines.append("*Are USB-C resistors missing?")
             lines.append("*Try flipping the cable.")
             lines.append("*Try a different cable.")
+            lines.append("*USB-C resistors missing?")
         lines = [line.center(self.o.cols) for line in lines]
         return lines
 
