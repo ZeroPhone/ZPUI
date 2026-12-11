@@ -190,6 +190,11 @@ def init():
                 # tying the screen's reattach callback into the input device
                 driver.reattach_cbs.append(zpui.screen.reattach_callback)
                 logging.info("attached screen reattach callback to driver {}".format(dname))
+    if hasattr(zpui.screen, "input_attach"):
+        for dname, driver in zpui.input_processor.initial_drivers.items():
+            if hasattr(driver, "attach_output"):
+                driver.attach_output(zpui.screen)
+                logging.info("attached screen to output driver {}".format(dname))
     zpui.cm.init_io(zpui.input_processor, zpui.screen)
     # ZeroMenu hook
     c = zpui.cm.contexts["main"]

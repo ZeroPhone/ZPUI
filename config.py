@@ -40,6 +40,7 @@ preassembled_modules ={
 'blepis':{'apt-get':['python3-smbus', 'i2c-tools', 'python3-evdev']},
 'colorberry':{'apt-get':['python3-smbus', 'i2c-tools', 'python3-evdev']},
 'snowdive':{'apt-get':['python3-smbus', 'i2c-tools', 'python3-evdev']},
+'nugget':{'apt-get':['python3-serial']},
 }
 
 """
@@ -72,6 +73,7 @@ preassembled_module_names ={
 "Blepis":'blepis',
 "Colorberry":'colorberry',
 "Snowdive palmtop":'snowdive',
+"USB/WiFiNugget":'nugget',
 }
 
 """
@@ -97,6 +99,7 @@ preassembled_module_confs = {
 'blepis':"device: blepis\n",
 'colorberry':"device: colorberry\n",
 'snowdive':"device: snowdive\n",
+'nugget':"device: nugget\n",
 }
 
 

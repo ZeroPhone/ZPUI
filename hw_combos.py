@@ -111,6 +111,15 @@ def config_zpog(config):
         io[1]["port"] = int(config.get("i2c", 1))
     return io
 
+def config_nugget(config):
+    io = ["nugget_input", "nugget_output"]
+    if "uart" in config:
+        io[0] = [{"driver":io[0]}]
+        io[0][0]["uart"] = config.get("uart", None)
+        io[1] = {"driver":io[1]}
+        io[1]["uart"] = config.get("uart", None)
+    return io
+
 def config_adafruit_plate(config):
     io = ["adafruit_plate", "adafruit_plate"]
     if "i2c" in config:
@@ -295,6 +304,7 @@ devices = {
   "blepis":config_blepis,
   "colorberry":config_colorberry,
   "snowdive":config_snowdive,
+  "nugget":config_nugget,
 }
 
 
@@ -512,6 +522,20 @@ class TestCombination(unittest.TestCase):
         i, o, _ = get_io_configs(config)
         assert(i == {'driver': 'beepy_hid'})
         assert(o == {'driver': 'beepy_fb', 'fb_num': 1, "force_color":True})
+
+    def test_nugget(self):
+        """tests that nugget config parses"""
+        config = {"device":"nugget"}
+        i, o, _ = get_io_configs(config)
+        assert(i == "nugget_input")
+        assert(o == "nugget_output")
+
+    def test_nugget_uart(self):
+        """tests that nugget config parses with uart parameter"""
+        config = {"device":"nugget", "uart":"/dev/ttyACM0"}
+        i, o, _ = get_io_configs(config)
+        assert(i == [{"driver":"nugget_input", "uart":"/dev/ttyACM0"}])
+        assert(o == {"driver":"nugget_output", "uart":"/dev/ttyACM0"})
 
     #io = [{"driver":"beepy_hid"}, {"driver":"beepy_fb", "fb_num":1}]
 
