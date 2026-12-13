@@ -52,7 +52,7 @@ class BeepyApp(ZeroApp):
         self.driver_found = beepy_lib.driver_loaded()
         # dynamic menu name
         device = beepy_lib.set_device_from_platform(get_platform())
-        menu_name = f"{device.capitalize()} control"
+        self.menu_name = f"{device.capitalize()} control"
 
     def set_context(self, c):
         self.context = c
