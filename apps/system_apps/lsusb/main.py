@@ -24,4 +24,4 @@ def callback():
         ell_name = ellipsize(name, o.cols)
         info = "{}\n{}".format(vid_pid, name)
         menu_contents.append([["D{},B{},{}".format(bus, dev, vid_pid), ell_name], lambda x=info: PrettyPrinter(x, i, o, skippable=True)])
-    Menu(menu_contents, i, o, entry_height=2).activate()
+    Menu(menu_contents, i, o, entry_height=2, name="lsusb app device list menu").activate()
