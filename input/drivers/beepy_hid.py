@@ -54,7 +54,7 @@ class InputDevice(HIDDevice):
     tt_path = "/sys/module/beepy_kbd/parameters/touch_threshold"
     orig_tt = None
 
-    def __init__(self, name="beepy-kbd", tt=64, **kwargs):
+    def __init__(self, name="beepy-kbd", tt=64, map_q20=False, **kwargs):
         """Initialises the ``InputDevice`` object.
 
         Kwargs:
@@ -65,6 +65,7 @@ class InputDevice(HIDDevice):
         """
         self.name = name
         self.tt = tt
+        self.map_q20 = map_q20
         HIDDevice.__init__(self, name=self.name, **kwargs)
         self.store_and_replace_tt()
         self.filter_held_keys = False
@@ -103,7 +104,10 @@ class InputDevice(HIDDevice):
                     #else: # keyboard key?
                     if isinstance(key, list):
                         key = "+".join(key)
-                    beepy_key = self.beepy_mapping.get(key, key)
+                    if self.map_q20:
+                        beepy_key = self.beepy_mapping.get(key, key)
+                    else:
+                        beepy_key = key
                     mapped_key = self.name_mapping.get(beepy_key, beepy_key)
                     logger.debug("Key substitution: k {} b {} m {}".format(key, beepy_key, mapped_key))
                     self.map_and_send_key(mapped_key, state = value)

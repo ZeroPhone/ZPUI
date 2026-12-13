@@ -248,7 +248,9 @@ def config_snowdive(config):
     For now, the config is indistinguishable from blepis.
     This will change, however.
     """
-    return config_blepis(config)
+    i, o = config_blepis(config)
+    i[1]["map_q20"] = False
+    return i, o
 
 n_mapping = [
         "KEY_UP",
@@ -513,7 +515,7 @@ class TestCombination(unittest.TestCase):
         """tests that snowdive config works"""
         config = {"device":"snowdive"}
         i, o, _ = get_io_configs(config)
-        assert(i == [{'driver': 'pcf8574', 'addr': 63}, {'driver': 'beepy_hid'}])
+        assert(i == [{'driver': 'pcf8574', 'addr': 63}, {'driver': 'beepy_hid', "map_q20":False}])
         assert(o == {'driver': 'beepy_fb', 'fb_num': 1})
 
     def test_colorberry(self):
