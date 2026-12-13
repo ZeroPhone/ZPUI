@@ -1,4 +1,5 @@
 from zpui_lib.helpers import setup_logger
+from zpui_lib.libs.hw import i2cports
 import unittest
 
 logger = setup_logger(__name__, "info")
@@ -51,9 +52,16 @@ def update_config(config, input_config, output_config):
         output_config = update_driver(output_config, config, "output")
     return input_config, output_config
 
-def get_io_configs(config):
+def get_io_configs(config, use_dt = True):
     if "device" in config:
         logger.debug("getting config for device {}, starting from {}".format(config["device"], config))
+        if "i2c" not in config and use_dt: # i2c port autodetection
+            try:
+                main_i2c_port = i2cports.get_main_port()
+            except:
+                logger.error("I2C ports not found, can't autodetect")
+            else:
+                config["i2c"] = main_i2c_port # can't be worse than the default, can it?
         device = config["device"]
         if isinstance(device, str):
             device_name = device
@@ -324,42 +332,42 @@ class TestCombination(unittest.TestCase):
     def test_simple(self):
         """tests that it runs when a device isn't provided"""
         config = {"input":"test1", "output":"test2"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "test1")
         assert(o == "test2")
 
     def test_emulator(self):
         """tests that it runs when a device isn't provided"""
         config = {"device":"emulator"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == "pygame_emulator")
 
     def test_zpog(self):
         """tests that zpog config parses"""
         config = {"device":"zerophone_og"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(o == "sh1106")
         assert(i == "custom_i2c")
 
     def test_adafruit_plate(self):
         """tests that adafruit plate config parses"""
         config = {"device":"adafruit_plate"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(o == "adafruit_plate")
         assert(i == "adafruit_plate")
 
     def test_zpbc1q(self):
         """tests that it zp businesscard v1 qwiic config parses"""
         config = {"device":"zpui_bc_v1_qwiic"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pcf8574', 'addr': 63})
         assert(o == {'driver': 'sh1106', 'hw': 'i2c'})
 
     def test_zpbc1q_rotate(self):
         """tests that it zp businesscard v1 qwiic config with rotation parses"""
         config = {"device":{"driver":"zpui_bc_v1_qwiic", "rotate":"N"}}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i['driver'] == 'pcf8574')
         assert(i['addr'] == 63)
         assert(i['mapping'] == n_mapping)
@@ -368,7 +376,7 @@ class TestCombination(unittest.TestCase):
     def test_zpbc1_rotate(self):
         """tests that it zp businesscard v1 config with rotation parses"""
         config = {"device":{"driver":"zpui_bc_v1", "rotate":"N"}}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i['driver'] == 'pi_gpio')
         assert(i['mapping'] == n_mapping)
         assert(o == {'driver': 'sh1106', 'hw': 'i2c'})
@@ -376,93 +384,93 @@ class TestCombination(unittest.TestCase):
     def test_zpbc1(self):
         """tests that it zp businesscard v1 config parses"""
         config = {"device":"zpui_bc_v1"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pi_gpio', 'button_pins': [27, 25, 24, 17, 23, 5, 22, 18]})
         assert(o == {'driver': 'sh1106', 'hw': 'i2c'})
 
     def test_mods_drivers(self):
         config = {"device":"emulator", "input":{"driver":0, "test1":"test2"}}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pygame_input', 'test1': 'test2'})
         assert(o == 'pygame_emulator')
 
     def test_mods_and_adds_drivers(self):
         config = {"device":"emulator", "input":[{"driver":0, "test1":"test2"}, "test3"], "output":[{"driver":0, "test4":"test5"}, "test6"]}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == [{'driver': 'pygame_input', 'test1': 'test2'}, 'test3'])
         assert(o == [{'driver': 'pygame_emulator', 'test4': 'test5'}, 'test6'])
 
     def test_zpbc1_i2cbus(self):
         """tests that it zp businesscard v1 config can be modded with i2c"""
         config = {"device":"zpui_bc_v1", "i2c":"2"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pi_gpio', 'button_pins': [27, 25, 24, 17, 23, 5, 22, 18]})
         assert(o == {'driver': 'sh1106', 'hw': 'i2c', 'port': 2})
 
     def test_zpbc1q_i2cbus(self):
         """tests that it zp businesscard v1 qwiic config parses"""
         config = {"device":"zpui_bc_v1_qwiic", "i2c":"2"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pcf8574', 'addr': 63, 'bus': 2})
         assert(o == {'driver': 'sh1106', 'hw': 'i2c', 'port': 2})
 
     def test_waveshare_lcd(self):
         """tests that zp waveshare 1.3" 240x240 lcd hat config works"""
         config = {"device":"waveshare_lcd_13_hat"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {"driver":"pi_gpio", "button_pins":[6, 19, 5, 26, 13, 21, 16, 20]})
         assert(o == {"driver":"st7789", "hw":"spi", "dc":25, "rst":27, "backlight_pin": 24})
 
     def test_waveshare_oled(self):
         """tests that zp waveshare oled hat config works"""
         config = {"device":"waveshare_oled_hat"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pi_gpio', 'button_pins': [6, 21, 26, 20, 19, 5, 16, 13]})
         assert(o == {'driver': 'sh1106', 'hw': 'spi', 'dc': 24, 'rst': 25})
 
     def test_waveshare_oled_i2c(self):
         """tests that waveshare oled hat config with screen hw parses"""
         config = {"device":"waveshare_oled_hat", "screen_hw":"i2c"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'pi_gpio', 'button_pins': [6, 21, 26, 20, 19, 5, 16, 13]})
         assert(o == {'driver': 'sh1106', 'hw': 'i2c', "rst": 25})
 
     def test_adafruit_oled_bonnet(self):
         """tests that adafruit oled bonnet config parses"""
         config = {"device":"adafruit_oled_bonnet"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {"driver":"pi_gpio", "button_pins":[17, 22, 27, 23, 4, 5, 6]})
         assert(o == {'driver': 'sh1106', 'hw': 'i2c'})
 
     def test_zpog_i2cbus(self):
         """tests that zpog config parses"""
         config = {"device":"zerophone_og", "i2c": "2"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(o == {"driver": "sh1106", "port": 2})
         assert(i == {"driver":"custom_i2c", "bus": 2})
 
     def test_adafruit_plate_i2cbus(self):
         """tests that adafruit_palte config parses with an i2c bus"""
         config = {"device":"adafruit_plate", "i2c": "3"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(o == {"driver": "adafruit_plate", "bus": 3})
         assert(i == {"driver": "adafruit_plate", "bus": 3})
 
     def test_emulator_resolution(self):
         """tests that it runs with emulator driver and resolution provided"""
         config = {"device":"emulator", "resolution":"400x240"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', 'width': 400, 'height': 240})
         config = {"device":"emulator", "resolution":"400*240"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', 'width': 400, 'height': 240})
 
     def test_emulator_mode(self):
         """tests that it runs with emulator driver and resolution provided"""
         config = {"device":"emulator", "mode":"RGB"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', 'mode': "RGB"})
         config = {"device":"emulator", "resolution":"400*240", "mode":"RGB"}
@@ -470,36 +478,36 @@ class TestCombination(unittest.TestCase):
         assert(o == {'driver': 'pygame_emulator', 'mode': "RGB"})
         # tests for a bug where mode "1" is YAML parsed as integer
         config = {"device":"emulator", "resolution":"400*240", "mode":1}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', "mode":"1", 'width': 400, 'height': 240})
         # tests for a bug where mode "1" is YAML parsed as integer
         config = {"device":"emulator", "ui-color":"green"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', "mode":"RGB"})
         # tests that the scale parameter is passed
         config = {"device":"emulator", "scale":3}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', "scale":3})
         # tests that ui_color results in "mode" set to "RGB" automatically
         config = {"device":"emulator", "ui_color":"green"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "pygame_input")
         assert(o == {'driver': 'pygame_emulator', "mode":"RGB"})
 
     def test_beepy(self):
         """tests that beepy config works"""
         config = {"device":"beepy"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == [{'driver': 'pcf8574', 'addr': 63}, {'driver': 'beepy_hid'}])
         assert(o == {'driver': 'beepy_fb', 'fb_num': 1})
 
     def test_bc_plus_beepykbd(self):
         """tests that ZPUI businesscard QWIIC plus Beepy HID config works"""
         config = {"device":"zpui_bc_v1_qwiic", "input":"beepy_hid"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         #print(i, o)
         assert(i == [{'driver': 'pcf8574', 'addr': 63}, 'beepy_hid'])
         assert(o == {'driver': 'sh1106', 'hw': 'i2c'})
@@ -507,35 +515,35 @@ class TestCombination(unittest.TestCase):
     def test_blepis(self):
         """tests that blepis config works"""
         config = {"device":"blepis"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == [{'driver': 'pcf8574', 'addr': 63}, {'driver': 'beepy_hid'}])
         assert(o == {'driver': 'beepy_fb', 'fb_num': 1})
 
     def test_snowdive(self):
         """tests that snowdive config works"""
         config = {"device":"snowdive"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == [{'driver': 'pcf8574', 'addr': 63}, {'driver': 'beepy_hid', "map_q20":False}])
         assert(o == {'driver': 'beepy_fb', 'fb_num': 1})
 
     def test_colorberry(self):
         """tests that colorberry config works"""
         config = {"device":"colorberry"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == {'driver': 'beepy_hid'})
         assert(o == {'driver': 'beepy_fb', 'fb_num': 1, "force_color":True})
 
     def test_nugget(self):
         """tests that nugget config parses"""
         config = {"device":"nugget"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == "nugget_input")
         assert(o == "nugget_output")
 
     def test_nugget_uart(self):
         """tests that nugget config parses with uart parameter"""
         config = {"device":"nugget", "uart":"/dev/ttyACM0"}
-        i, o, _ = get_io_configs(config)
+        i, o, _ = get_io_configs(config, use_dt=False)
         assert(i == [{"driver":"nugget_input", "uart":"/dev/ttyACM0"}])
         assert(o == {"driver":"nugget_output", "uart":"/dev/ttyACM0"})
 
