@@ -3,8 +3,10 @@ menu_name = "I2C tools"
 from zpui_lib.ui import Menu, Printer, PrettyPrinter, DialogBox, LoadingIndicator, UniversalInput, Refresher, IntegerAdjustInput, fvitg, Listbox
 from zpui_lib.helpers import setup_logger, read_or_create_config, local_path_gen, write_config, get_platform
 
+from zpui_lib.libs.hw import i2cports
+
 from collections import OrderedDict
-from subprocess import check_output
+#from subprocess import check_output
 from time import sleep, time
 from copy import copy
 
@@ -185,7 +187,7 @@ def scan_i2c_devices():
             if has_timeouted:
                 device_menu_contents.append(["Timeouted!"])
             return device_menu_contents
-        Menu([], i, o, contents_hook=ch, name="I2C tools app, scan results menu").activate()
+        Menu(ch, i, o, name="I2C tools app, scan results menu").activate()
 
 def i2c_device_menu(addr):
     m_c = [["Simple read", lambda: i2c_read_ui(addr)],
@@ -256,6 +258,8 @@ def change_settings():
     Menu(settings, i, o, "I2C tools app settings menu").activate()
 
 def get_buses():
+    buses = {}
+    """ # commenting out i2cdetect subprocess for now to test the new lib. code left as a temporary backup
     try:
         c = check_output(["i2cdetect", "-l"])
     except:
@@ -264,7 +268,6 @@ def get_buses():
     if isinstance(c, bytes):
         c = c.decode("utf-8")
     lines = list(filter(None, c.split('\n')))
-    buses = {}
     for line in lines:
         elements = line.strip().split("\t") # hopefully format won't change lmfao
         print(elements)
@@ -273,6 +276,16 @@ def get_buses():
             num = int(elements[0][len(i2c_marker):])
             description = elements[2]
             buses[num] = description.strip()
+    """
+    try:
+        buses_found = i2cports.list_ports()
+    except:
+        logger.exception("failure getting bus list =(")
+        return {}
+    for num, path, node, name in buses_found:
+        sdf = "/sys/devices/platform/"
+        node_str = node[len(sdf):] if node.startswith(sdf) else node
+        buses[num] = f"{name} ({node_str})"
     return buses
 
 def set_bus():
@@ -297,7 +310,7 @@ def callback():
             ["Settings", change_settings],
         ]
         return contents
-    Menu([], i, o, contents_hook=ch, name="I2C tools menu").activate()
+    Menu(ch, i, o, name="I2C tools menu").activate()
 
 
 # a tiny amount of unit tests
