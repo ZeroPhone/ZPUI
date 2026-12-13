@@ -39,10 +39,12 @@ Hardware
 Currently stock-supported devices and screen&button shields:
 
 * Beepy, Colorberry, Blepis handhelds
-* Snowdive, in both standalone and palmtop configurations
+* Snowdive, in both standalone and palmtop configurations. v0 and v1 boards supported.
 * ZPUI businesscard (both Pi GPIO and QWIIC)
+* Retia USBNugget (connected over USB)
 * WaveShare 1.3" 240x240 LCD HAT
 * WaveShare 1.3" 128x64 OLED HAT (untested but should work)
+* Adafruit 1.3" OLED Bonnet (untested)
 * OG ZeroPhone
 
 Other device support can be added relatively trivially, too.
@@ -100,6 +102,7 @@ Guides:
 * :ref:`Installing ZPUI emulator <emulator>`
 * :doc:`Developing a simple app <tutorial_1>`
 * :doc:`Developing a Canvas-using app <tutorial_2>`
+* :doc:`ZPUI commandline <cli>`
 * :doc:`App development how-tos <howto>`
 * :doc:`ZPUI configuration files <config>`
 * :doc:`Hacking on UI <hacking_ui>`
@@ -134,6 +137,7 @@ References:
    config.rst
    tutorial_2.rst
    tutorial_1.rst
+   cli.rst
    crash_course.rst
    howto.rst
    ui.rst

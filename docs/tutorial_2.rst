@@ -226,7 +226,7 @@ And here's how you need to change it:
             for index, list in enumerate(self.config["lists"]):
                 mc.append([list.get("name", "List name missing!"), lambda x=index: self.edit_name(x)])
             return mc
-        Menu([], self.i, self.o, contents_hook=get_contents, name=self.menu_name+" name edit menu").activate()
+        Menu(get_contents, self.i, self.o, name=self.menu_name+" name edit menu").activate()
 
 This is a small change, but it makes your app all that more user-friendly! We can also update the main menu in this way:
 
@@ -240,7 +240,7 @@ This is a small change, but it makes your app all that more user-friendly! We ca
                 mc.append([list.get("name", "List name missing!"), lambda x=list: self.list_menu(x)])
             mc.append(["Settings", self.settings_menu])
             return mc
-        m = Menu([], self.i, self.o, contents_hook=get_contents, name=self.menu_name+" main menu")
+        m = Menu(get_contents, self.i, self.o, name=self.menu_name+" main menu")
         logger.info("menu is starting yay")
         m.activate()
         logger.info("menu has exited yay")
@@ -285,7 +285,7 @@ From here, let's make a basic ``list_menu()`` function, with a few stubbed featu
                 mc.append([entry, lambda x=entry_index: self.edit_entry(list_index, x)])
             mc.append(["Add entry", lambda: self.add_entry(list_index)])
             return mc
-        Menu([], self.i, self.o, contents_hook=get_contents, name=self.menu_name+" main menu").activate()
+        Menu(get_contents, self.i, self.o, name=self.menu_name+" main menu").activate()
 
 
 .. image:: _static/tut2_14.png

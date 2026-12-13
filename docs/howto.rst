@@ -355,7 +355,7 @@ it turns the LED on and changes the entry text to "LED on". Here's how you can d
         def gen_menu_contents():
             led_entry = ["LED on", disable_led] if led_status else ["LED off", enable_led]
             return [led_entry]
-        Menu([], i, o, "LED app menu", contents_hook=gen_menu_contents).activate()
+        Menu(gen_menu_contents, i, o, "LED app menu").activate()
 
 ``gen_menu_contents`` will be called each time ``Menu`` goes to foreground (``activate``,
 after finishing executing a callback etc.) and should return
@@ -364,7 +364,7 @@ the new ``contents`` for the ``Menu``, which the ``Menu`` will then set as its n
 won't be responsive.
 
 .. note:: This also allows you to make a "Refresh" entry in your menu - just
-          generate contents using ``contents_hook`` (even if they're static) and
+          generate contents using a function (even if they're static) and
           add a ``["Refresh"]`` entry, which won't have a callback but will trigger
           a refresh nevertheless.
 
